@@ -2,12 +2,12 @@ import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { ImageWithFallback } from "../figma/ImageWithFallback";
 import { Link } from "react-router";
-import { learncraftProjects } from "../data/articles";
-import { slugify } from "../utils/slugify";
+import { experienceProjects } from "../data/articles";
 import HeroSection from "./units/HeroSection";
+import { ProjectCard } from "./units/ProjectCard";
 
 export function HomePage() {
-  const featuredProjects = learncraftProjects
+  const featuredProjects = experienceProjects
     .filter((project) => project.featured)
     .slice(0, 2);
 
@@ -43,7 +43,7 @@ export function HomePage() {
                 marginBottom: "1rem",
               }}
             >
-              Selected Work
+              Experience
             </p>
             <h2
               style={{
@@ -64,97 +64,7 @@ export function HomePage() {
 
           <div className="grid md:grid-cols-2 gap-8">
             {featuredProjects.map((project, index) => (
-              <Link
-                key={project.title}
-                to={`/portfolio/${slugify(project.title)}`}
-                style={{ textDecoration: "none" }}
-              >
-                <motion.div
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: index * 0.2 }}
-                  whileHover={{ y: -6 }}
-                  className="group"
-                  style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    borderRadius: "14px",
-                    backgroundColor: "#ffffff",
-                    border: "1px solid #ebebeb",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.04)",
-                    cursor: "pointer",
-                  }}
-                >
-                  <div style={{ position: "relative", height: "260px", overflow: "hidden" }}>
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.6 }}
-                      style={{ height: "100%" }}
-                    >
-                      <ImageWithFallback
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </motion.div>
-                    {/* Subtle dark overlay at bottom for readability */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        background: "linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 60%)",
-                      }}
-                    />
-                  </div>
-
-                  <div className="p-6">
-                    <h3
-                      style={{
-                        fontFamily: "'Open Sans', sans-serif",
-                        fontSize: "1.25rem",
-                        fontWeight: 700,
-                        color: "#0a0a0a",
-                        marginBottom: "0.5rem",
-                        letterSpacing: "-0.01em",
-                      }}
-                    >
-                      {project.title}
-                    </h3>
-                    <p
-                      style={{
-                        fontFamily: "'Open Sans', sans-serif",
-                        fontSize: "0.875rem",
-                        color: "#666666",
-                        lineHeight: 1.65,
-                        marginBottom: "1.25rem",
-                      }}
-                    >
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.categories.map((category) => (
-                        <span
-                          key={category}
-                          style={{
-                            fontFamily: "'Open Sans', sans-serif",
-                            fontSize: "10px",
-                            letterSpacing: "0.12em",
-                            textTransform: "uppercase",
-                            fontWeight: 600,
-                            padding: "4px 12px",
-                            backgroundColor: "#f0f0f0",
-                            color: "#555555",
-                            borderRadius: "9999px",
-                          }}
-                        >
-                          {category}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              </Link>
+              <ProjectCard key={project.title} project={project} index={index} />
             ))}
           </div>
 
@@ -165,7 +75,7 @@ export function HomePage() {
             className="mt-12"
           >
             <Link
-              to="/portfolio"
+              to="/experience"
               className="inline-flex items-center gap-2"
               style={{
                 fontFamily: "'Open Sans', sans-serif",

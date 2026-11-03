@@ -237,7 +237,7 @@ export default function HeroSection() {
         {/* CTAs */}
         <div className="flex items-center gap-6 pt-1">
           <Link
-            to="/portfolio"
+            to="/experience"
             style={{
               fontFamily: "'Open Sans', sans-serif",
               fontSize: "11px",
@@ -259,7 +259,7 @@ export default function HeroSection() {
               (e.currentTarget as HTMLAnchorElement).style.background = "#111111";
             }}
           >
-            View Work →
+            View Experience →
           </Link>
           <Link
             to="/contact"

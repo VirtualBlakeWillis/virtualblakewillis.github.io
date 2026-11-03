@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { learncraftProjects, getArticleForProject, loadArticleContent } from "../data/articles";
-import { slugify } from "../utils/slugify";
+import { getArticleForProject, getExperienceProject, loadArticleContent } from "../data/articles";
 
 export function LearncraftArticleDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -13,8 +12,8 @@ export function LearncraftArticleDetailPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const project = learncraftProjects.find((p) => slugify(p.title) === slug);
-  const article = project ? getArticleForProject(project.title) : undefined;
+  const project = slug ? getExperienceProject(slug) : undefined;
+  const article = project ? getArticleForProject(project) : undefined;
 
   useEffect(() => {
     if (article && slug) {
@@ -45,7 +44,7 @@ export function LearncraftArticleDetailPage() {
         <section className="py-32 px-6">
           <div className="max-w-5xl mx-auto">
             <Link
-              to="/portfolio"
+              to="/experience"
               className="inline-flex items-center gap-2"
               style={{
                 fontFamily: "'Open Sans', sans-serif",
@@ -67,7 +66,7 @@ export function LearncraftArticleDetailPage() {
               }}
             >
               <ArrowLeft size={13} />
-              Back to Portfolio
+              Back to Experience
             </Link>
 
             <div style={{ borderBottom: "1px solid #e5e5e5", paddingBottom: "2rem", marginBottom: "2rem" }}>
@@ -132,7 +131,7 @@ export function LearncraftArticleDetailPage() {
             style={{ marginBottom: "3rem" }}
           >
             <Link
-              to="/portfolio"
+              to="/experience"
               className="inline-flex items-center gap-2"
               style={{
                 fontFamily: "'Open Sans', sans-serif",
@@ -152,7 +151,7 @@ export function LearncraftArticleDetailPage() {
               }}
             >
               <ArrowLeft size={13} />
-              Back to Portfolio
+              Back to Experience
             </Link>
           </motion.div>
 

@@ -1,5 +1,4 @@
 import articlesData from "./articles.json";
-import { slugify } from "../utils/slugify";
 
 export type Article = {
   slug: string;              // URL-friendly identifier
@@ -46,24 +45,37 @@ export async function loadArticleContent(slug: string): Promise<string> {
   }
 }
 
-// Learncraft Projects that map to article pages
-export type LearncraftProject = {
+/** Preset filters for the experience page, including categories with no projects yet. */
+export const experienceFilters = [
+  "All",
+  "Front-End",
+  "Back-End",
+  "CMS & Builders",
+  "CI/CD",
+] as const;
+
+export type ExperienceFilter = (typeof experienceFilters)[number];
+export type ExperienceCategory = Exclude<ExperienceFilter, "All">;
+
+export type ExperienceProject = {
   title: string;
   description: string;
   image: string;
-  categories: string[];
+  categories: ExperienceCategory[];
   featured: boolean;
+  /** Article slug for the case study. Omit when the project has no write-up. */
+  caseStudySlug?: string;
 };
 
-// Used for card display on the Learncraft Spanish page
-export const learncraftProjects: LearncraftProject[] = [
+export const experienceProjects: ExperienceProject[] = [
   {
     title: "Articles Filtering by Category",
     description:
       "Implemented custom Article filtering component using FinSweet CMS Filter",
     image: "/articles/articles-filtering-by-category/project-screenshot.png",
     categories: ["CMS & Builders"],
-    featured: true,
+    featured: false,
+    caseStudySlug: "articles-filtering-by-category",
   },
   {
     title: "Student Drill Down",
@@ -72,6 +84,7 @@ export const learncraftProjects: LearncraftProject[] = [
     image: "/articles/student-drill-down/project-screenshot.png",
     categories: ["Front-End", "Back-End"],
     featured: false,
+    caseStudySlug: "student-drill-down",
   },
   {
     title: "Admin Dashboard",
@@ -80,11 +93,15 @@ export const learncraftProjects: LearncraftProject[] = [
     image: "/articles/admin-dashboard/admin-dashboard.png",
     categories: ["Front-End", "Back-End"],
     featured: true,
-  }
+    caseStudySlug: "admin-dashboard",
+  },
 ];
 
-// Map projects to their corresponding articles by matching slugs
-export function getArticleForProject(projectTitle: string): Article | undefined {
-  const projectSlug = slugify(projectTitle);
-  return articles.find(a => a.slug === projectSlug);
+export function getExperienceProject(slug: string): ExperienceProject | undefined {
+  return experienceProjects.find((project) => project.caseStudySlug === slug);
+}
+
+export function getArticleForProject(project: ExperienceProject): Article | undefined {
+  if (!project.caseStudySlug) return undefined;
+  return articles.find((article) => article.slug === project.caseStudySlug);
 }

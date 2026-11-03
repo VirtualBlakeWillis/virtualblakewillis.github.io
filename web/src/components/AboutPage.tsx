@@ -152,7 +152,7 @@ export function AboutPage() {
                   <ArrowRight size={14} />
                 </Link>
                 <Link
-                  to="/portfolio"
+                  to="/experience"
                   style={{
                     fontFamily: "'Open Sans', sans-serif",
                     fontSize: "11px",
@@ -170,7 +170,7 @@ export function AboutPage() {
                     (e.currentTarget as HTMLAnchorElement).style.color = "#888888";
                   }}
                 >
-                  View Work
+                  View Experience
                 </Link>
               </div>
             </motion.div>

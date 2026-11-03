@@ -5,11 +5,16 @@ import { Link, useLocation } from "react-router";
 import menuSvg from "../assets/menu.svg";
 
 const NAV_ITEMS = [
-  { name: "Home",    path: "/" },
-  { name: "Work",    path: "/portfolio" },
-  { name: "About",   path: "/about" },
-  { name: "Contact", path: "/contact" },
+  { name: "Home",       path: "/" },
+  { name: "Experience", path: "/experience" },
+  { name: "About",      path: "/about" },
+  { name: "Contact",    path: "/contact" },
 ];
+
+function isActivePath(pathname: string, path: string) {
+  if (path === "/") return pathname === "/";
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
 
 export function Navigation() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -74,7 +79,7 @@ export function Navigation() {
 
           {/* Nav links — always visible on md+ */}
           {NAV_ITEMS.map((item) => {
-            const isActive = location.pathname === item.path;
+            const isActive = isActivePath(location.pathname, item.path);
             return (
               <Link
                 key={item.path}
@@ -178,7 +183,7 @@ export function Navigation() {
             }}
           >
             {NAV_ITEMS.map((item, i) => {
-              const isActive = location.pathname === item.path;
+              const isActive = isActivePath(location.pathname, item.path);
               return (
                 <Link
                   key={item.path}

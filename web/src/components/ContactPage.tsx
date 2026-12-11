@@ -1,12 +1,25 @@
 import { motion } from "motion/react";
 import { Mail, MapPin, Phone, Send, Github, Linkedin } from "lucide-react";
-import { useState } from "react";
-import emailjs from "@emailjs/browser";
+import { useRef, useState } from "react";
+import emailjs, { EmailJSResponseStatus } from "@emailjs/browser";
 import { toast } from "react-toastify";
+import { checkSubmission } from "../utils/spamGuard";
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+/** One message per minute per browser, enforced by EmailJS before it sends. */
+const SEND_THROTTLE_MS = 60_000;
+
+const SENT = "Message sent successfully";
+
+function sendErrorText(err: unknown): string {
+  if (err instanceof EmailJSResponseStatus && err.status === 429) {
+    return "Please wait a minute before sending another message.";
+  }
+  return "Failed to send message";
+}
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -17,9 +30,28 @@ export function ContactPage() {
   });
 
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
+  const [sending, setSending] = useState(false);
+  const startedAt = useRef(Date.now());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+
+    const check = checkSubmission({
+      ...formData,
+      honeypot,
+      startedAt: startedAt.current,
+      submittedAt: Date.now(),
+    });
+    if (!check.ok) {
+      // Bots get a fake success so they have nothing to adapt to.
+      if (check.kind === "bot") toast.success(SENT);
+      else toast.error(check.message);
+      return;
+    }
+
+    setSending(true);
     const promise = emailjs.send(
       SERVICE_ID,
       TEMPLATE_ID,
@@ -29,14 +61,24 @@ export function ContactPage() {
         subject: formData.subject,
         message: formData.message,
       },
-      { publicKey: PUBLIC_KEY }
+      {
+        publicKey: PUBLIC_KEY,
+        blockHeadless: true,
+        limitRate: { id: "contact-form", throttle: SEND_THROTTLE_MS },
+      }
     );
     toast.promise(promise, {
       pending: "Sending message...",
-      success: "Message sent successfully",
-      error: "Failed to send message",
+      success: SENT,
+      error: { render: ({ data }) => sendErrorText(data) },
     });
-    await promise;
+    try {
+      await promise;
+    } catch {
+      // The toast already told the visitor.
+    } finally {
+      setSending(false);
+    }
   };
 
   const contactInfo = [
@@ -325,6 +367,23 @@ export function ContactPage() {
                     />
                   </div>
 
+                  {/* Honeypot: hidden from people and screen readers, so only bots fill it */}
+                  <div
+                    aria-hidden="true"
+                    style={{ position: "absolute", left: "-10000px", width: "1px", height: "1px", overflow: "hidden" }}
+                  >
+                    <label htmlFor="website">Website</label>
+                    <input
+                      id="website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
+                  </div>
+
                   {/* Message */}
                   <div>
                     <label htmlFor="message" style={labelStyle}>Message</label>
@@ -344,6 +403,7 @@ export function ContactPage() {
                   {/* Submit */}
                   <motion.button
                     type="submit"
+                    disabled={sending}
                     whileHover={{ backgroundColor: "#333333" }}
                     whileTap={{ scale: 0.98 }}
                     style={{
@@ -361,7 +421,8 @@ export function ContactPage() {
                       color: "#ffffff",
                       borderRadius: "9999px",
                       border: "none",
-                      cursor: "pointer",
+                      cursor: sending ? "wait" : "pointer",
+                      opacity: sending ? 0.6 : 1,
                       transition: "background 0.2s",
                       width: "100%",
                     }}
